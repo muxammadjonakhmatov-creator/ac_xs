@@ -1,0 +1,46 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract Zip & Generate Xcode Project
+        run: |
+          if ls *.zip 1> /dev/null 2>&1; then unzip -o *.zip; fi
+          if [ -f "PDFStudio_iOS/project.yml" ]; then cd PDFStudio_iOS; fi
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build Unsigned iOS App
+        run: |
+          if [ -f "PDFStudio_iOS/PDFStudio.xcodeproj/project.pbxproj" ]; then cd PDFStudio_iOS; fi
+          xcodebuild \
+            -project PDFStudio.xcodeproj \
+            -scheme PDFStudio \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          if [ -d "PDFStudio_iOS/build" ]; then cd PDFStudio_iOS; fi
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/PDFStudio.app Payload/
+          zip -r PDFStudio.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDFStudio-iOS-ipa
+          path: "**/PDFStudio.ipa"
