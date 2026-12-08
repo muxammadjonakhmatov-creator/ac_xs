@@ -1,0 +1,23 @@
+name: PDFStudio
+options:
+  bundleIdPrefix: uz.pdf
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  PDFStudio:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: PDF Studio
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        NSCameraUsageDescription: "Hujjat va varaqlarni rasmga olish uchun kamera kerak."
+        NSPhotoLibraryUsageDescription: "Rasmlarni PDFga qo‘shish uchun galereyaga ruxsat kerak."
